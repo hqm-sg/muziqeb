@@ -4,7 +4,7 @@ import { loginRequest } from "./lib/authConfig"; // File chứa scopes (quyền)
 import OneDriveMusic from './components/OneDriveMusic';
 import SpotiLacMusic from './components/SpotiLacMusic';
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Search, Music, Shuffle, Repeat, Repeat1, Cloud, HardDrive } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Search, Music, Shuffle, Repeat, Repeat1, Cloud, HardDrive, Menu, X } from 'lucide-react';
 
 export interface Song {
   url: string;
@@ -16,6 +16,7 @@ export interface Song {
 export default function MusicApp() {
   const { instance } = useMsal();
   const [activeSource, setActiveSource] = useState('onedrive');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   // --- STATES CHO PLAYER ---
   const [isPlaying, setIsPlaying] = useState(false);
   const [playlist, setPlaylist] = useState<Song[]>([]);
@@ -149,124 +150,123 @@ export default function MusicApp() {
   // --- STATES GIAO DIỆN ---
   //const [activeSource, setActiveSource] = useState('onedrive');
   return (
-    <div className="flex h-screen bg-slate-50 text-slate-800 font-sans">
+    <div className="flex h-screen bg-slate-50 text-slate-800 font-sans overflow-hidden">
       
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
+      {/* 1. SIDEBAR TRÊN DESKTOP (Ẩn trên mobile) */}
+      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col z-10">
         <div className="p-6">
           <h1 className="text-2xl font-bold text-indigo-600 flex items-center gap-2">
-            <Music size={28} />
-            Muziqeb
+            <Music size={28} /> MuzikWeb
           </h1>
         </div>
         <nav className="flex-1 px-4 space-y-2">
-          <button 
-            onClick={() => setActiveSource('onedrive')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${activeSource === 'onedrive' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}
-          >
-            <Cloud size={20} />
-            OneDrive
-          </button>
-          <button 
-            onClick={() => setActiveSource('spotilac')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${activeSource === 'spotilac' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}
-          >
-            <HardDrive size={20} />
-            SpotiLAC
-          </button>
+          <button onClick={() => setActiveSource('onedrive')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${activeSource === 'onedrive' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}>OneDrive</button>
+          <button onClick={() => setActiveSource('spotilac')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${activeSource === 'spotilac' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}>SpotiLAC</button>
         </nav>
       </aside>
 
-      {/* Main Content */}
+      {/* 2. MENU TRƯỢT TRÊN MOBILE */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/50 md:hidden flex" onClick={() => setIsMobileMenuOpen(false)}>
+          <aside className="w-64 bg-white h-full flex flex-col shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="p-4 flex items-center justify-between border-b border-slate-100">
+              <h1 className="text-xl font-bold text-indigo-600 flex items-center gap-2"><Music size={24} /> MuzikWeb</h1>
+              <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 text-slate-500 hover:bg-slate-100 rounded-full"><X size={20} /></button>
+            </div>
+            <nav className="flex-1 px-4 py-4 space-y-2">
+              <button onClick={() => { setActiveSource('onedrive'); setIsMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl ${activeSource === 'onedrive' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}>OneDrive</button>
+              <button onClick={() => { setActiveSource('spotilac'); setIsMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl ${activeSource === 'spotilac' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}>SpotiLAC</button>
+            </nav>
+          </aside>
+        </div>
+      )}
+
+      {/* 3. MAIN CONTENT (Header + Nội dung) */}
       <main className="flex-1 flex flex-col min-w-0 bg-slate-50/50">
-        <div className="flex-1 overflow-y-auto p-8 pb-32"> 
+        
+        {/* Header Responsive */}
+        <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-slate-200 bg-white/50 backdrop-blur-sm gap-4 shrink-0">
+          <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg" onClick={() => setIsMobileMenuOpen(true)}>
+            <Menu size={24} />
+          </button>
+          
+          <div className="flex-1 md:w-96 md:flex-none">
+            {/* Input tìm kiếm giả lập trên Header - (Tuỳ bạn có muốn giữ không vì SpotiLac có ô tìm kiếm riêng) */}
+            <div className="relative w-full max-w-md hidden md:block">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <input type="text" placeholder="Tìm kiếm nhanh..." className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </header>
+
+        {/* Nội dung danh sách nhạc */}
+        <div className="flex-1 overflow-y-auto p-4 md:p-8 pb-32 md:pb-32"> 
           {activeSource === 'onedrive' && <OneDriveMusic onPlay={playSongList} />}
           {activeSource === 'spotilac' && <SpotiLacMusic onPlay={playSongList} />}
         </div>
       </main>
 
-      {/* Bottom Player */}
+      {/* THẺ AUDIO ẨN */}
       <audio 
-        ref={audioRef}
-        src={currentSong?.url}
-        autoPlay
-        preload="auto"
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleLoadedMetadata}
-        onEnded={() => handleNext(true)}
+        ref={audioRef} src={currentSong?.url} autoPlay preload="auto"
+        onTimeUpdate={handleTimeUpdate} onLoadedMetadata={handleLoadedMetadata}
+        onEnded={() => handleNext(true)} 
       />
-      {/* BOTTOM PLAYER */}
-      <div className="fixed bottom-0 w-full h-24 bg-white border-t border-slate-200 flex items-center px-6 justify-between shadow-[0_-4px_20px_-15px_rgba(0,0,0,0.1)] z-50">
+
+      {/* 4. BOTTOM PLAYER RESPONSIVE */}
+      <div className="fixed bottom-0 w-full bg-white border-t border-slate-200 flex flex-col md:flex-row items-center px-4 md:px-6 py-2 md:py-0 md:h-24 justify-between shadow-[0_-4px_20px_-15px_rgba(0,0,0,0.1)] z-50">
         
-        {/* Thông tin bài hát */}
-        <div className="flex items-center gap-4 w-1/3">
-          <div className="w-14 h-14 bg-slate-100 rounded-lg overflow-hidden flex items-center justify-center text-slate-400">
-            {currentSong?.cover ? (
-              <img src={currentSong.cover} alt="cover" className="w-full h-full object-cover" />
-            ) : (
-              <Music size={24} className={currentSong ? "text-indigo-500" : ""} />
-            )}
+        {/* Hàng 1 (Mobile) / Cột Trái (Desktop): Thông tin & Nút Play nhỏ */}
+        <div className="flex items-center justify-between w-full md:w-1/3 mb-2 md:mb-0">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="w-10 h-10 md:w-14 md:h-14 bg-slate-100 rounded-lg overflow-hidden flex items-center justify-center text-slate-400 shrink-0">
+              {currentSong?.cover ? <img src={currentSong.cover} alt="cover" className="w-full h-full object-cover" /> : <Music size={20} className={currentSong ? "text-indigo-500" : ""} />}
+            </div>
+            <div className="truncate">
+              <div className="font-bold text-slate-800 text-sm md:text-base truncate">{currentSong ? currentSong.title : 'Chưa chọn bài...'}</div>
+              <div className="text-xs md:text-sm text-slate-500 truncate">{currentSong ? currentSong.artist : '--'}</div>
+            </div>
           </div>
-          <div>
-            <div className="font-bold text-slate-800 line-clamp-1">{currentSong ? currentSong.title : 'Chưa chọn bài...'}</div>
-            <div className="text-sm text-slate-500">{currentSong ? currentSong.artist : '--'}</div>
+
+          {/* Cụm nút Play chỉ hiện trên Mobile */}
+          <div className="flex md:hidden items-center gap-3 shrink-0 ml-2">
+            <button onClick={togglePlayPause} disabled={!currentSong} className="w-10 h-10 flex items-center justify-center bg-indigo-600 text-white rounded-full shadow-md">
+              {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="ml-1" />}
+            </button>
+            <button onClick={() => handleNext(false)} className="text-slate-600 p-2">
+              <SkipForward size={20} />
+            </button>
           </div>
         </div>
 
-        {/* Nút điều khiển */}
-        <div className="flex flex-col items-center gap-2 w-1/3">
-          <div className="flex items-center gap-6">
-            
-            {/* NÚT SHUFFLE */}
-            <button 
-              onClick={() => setPlayMode((prev) => (prev + 1) % 4)}
-              className="transition-all hover:scale-110 flex items-center justify-center w-8 h-8"
-              title={
-                playMode === 0 ? "Tắt auto chuyển" : 
-                playMode === 1 ? "Phát tuần tự" : 
-                playMode === 2 ? "Lặp lại 1 bài" : "Phát ngẫu nhiên"
-              }
-            >
+        {/* Cột Giữa: Nút điều khiển Desktop & Thanh thời gian */}
+        <div className="flex flex-col items-center gap-1 md:gap-2 w-full md:w-1/3">
+          
+          {/* Cụm nút điều khiển to chỉ hiện trên Desktop */}
+          <div className="hidden md:flex items-center gap-6">
+            <button onClick={() => setPlayMode((prev) => (prev + 1) % 4)} className="transition-all hover:scale-110 flex items-center justify-center w-8 h-8">
               {playMode === 0 && <Repeat size={20} className="text-slate-300" />}
-              {playMode === 1 && <Repeat size={20} className="text-indigo-600 drop-shadow-sm" />}
-              {playMode === 2 && <Repeat1 size={20} className="text-indigo-600 drop-shadow-sm" />}
-              {playMode === 3 && <Shuffle size={20} className="text-indigo-600 drop-shadow-sm" />}
+              {playMode === 1 && <Repeat size={20} className="text-indigo-600" />}
+              {playMode === 2 && <Repeat1 size={20} className="text-indigo-600" />}
+              {playMode === 3 && <Shuffle size={20} className="text-indigo-600" />}
             </button>
-
-            {/* PREV */}
-            <button onClick={handlePrev} className="text-slate-700 hover:text-indigo-600 transition-colors">
-              <SkipBack size={24} />
-            </button>
-            
-            {/* PLAY/PAUSE */}
-            <button 
-              onClick={togglePlayPause}
-              disabled={!currentSong}
-              className={`w-12 h-12 flex items-center justify-center rounded-full transition-transform shadow-md
-                ${currentSong ? 'bg-indigo-600 text-white hover:bg-indigo-700 hover:scale-105' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
-            >
+            <button onClick={handlePrev} className="text-slate-700 hover:text-indigo-600"><SkipBack size={24} /></button>
+            <button onClick={togglePlayPause} disabled={!currentSong} className={`w-12 h-12 flex items-center justify-center rounded-full shadow-md ${currentSong ? 'bg-indigo-600 text-white hover:scale-105' : 'bg-slate-200 text-slate-400'}`}>
               {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" className="ml-1" />}
             </button>
-            
-            {/* NEXT */}
-            <button onClick={() => handleNext(false)} className="text-slate-700 hover:text-indigo-600 transition-colors">
-              <SkipForward size={24} />
-            </button>
+            <button onClick={() => handleNext(false)} className="text-slate-700 hover:text-indigo-600"><SkipForward size={24} /></button>
           </div>
           
-          {/* Thanh thời gian */}
-          <div className="w-full flex items-center gap-3 text-xs text-slate-400 font-medium">
-            <span className="w-8 text-right">{formatTime(currentTime)}</span>
-            <input 
-              type="range" min={0} max={duration || 100} value={currentTime} onChange={handleSeek}
-              disabled={!currentSong}
-              className="flex-1 h-1.5 accent-indigo-600 bg-slate-200 rounded-full cursor-pointer"
-            />
-            <span className="w-8">{formatTime(duration)}</span>
+          {/* Thanh thời gian (Hiện trên cả Mobile & Desktop) */}
+          <div className="w-full flex items-center gap-2 md:gap-3 text-[10px] md:text-xs text-slate-400 font-medium">
+            <span className="w-7 md:w-8 text-right">{formatTime(currentTime)}</span>
+            <input type="range" min={0} max={duration || 100} value={currentTime} onChange={handleSeek} disabled={!currentSong} className="flex-1 h-1 md:h-1.5 accent-indigo-600 bg-slate-200 rounded-full cursor-pointer" />
+            <span className="w-7 md:w-8">{formatTime(duration)}</span>
           </div>
         </div>
 
-        <div className="w-1/3 flex justify-end"></div>
+        {/* Cột Phải (Desktop): Có thể nhét thanh Volume vào đây sau */}
+        <div className="hidden md:flex w-1/3 justify-end"></div>
       </div>
     </div>
   );
