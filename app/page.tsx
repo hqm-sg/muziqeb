@@ -17,6 +17,7 @@ export default function MusicApp() {
   const { instance } = useMsal();
   const [activeSource, setActiveSource] = useState('onedrive');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   // --- STATES CHO PLAYER ---
   const [isPlaying, setIsPlaying] = useState(false);
   const [playlist, setPlaylist] = useState<Song[]>([]);
@@ -135,6 +136,7 @@ export default function MusicApp() {
 
   // Tự động play khi chọn bài mới
   useEffect(() => {
+    setIsMounted(true);
     if (audioRef.current && currentSong?.url) {
       audioRef.current.pause();
       audioRef.current.load();
@@ -146,7 +148,7 @@ export default function MusicApp() {
       }
     }
   }, [currentSong]);
-
+  if (!isMounted) return null;
   // --- STATES GIAO DIỆN ---
   //const [activeSource, setActiveSource] = useState('onedrive');
   return (
