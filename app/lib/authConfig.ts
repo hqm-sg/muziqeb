@@ -4,11 +4,11 @@ export const msalConfig: Configuration = {
   auth: {
     clientId: process.env.NEXT_PUBLIC_MSAL_CLIENT_ID || "",
     authority: "https://login.microsoftonline.com/common", // Hỗ trợ cả tài khoản cá nhân và tổ chức
-    redirectUri: "http://localhost:3000", // Chuyển hướng về trang chủ sau khi đăng nhập
+    redirectUri: typeof window !== "undefined" ? window.location.origin : "/", // Chuyển hướng về trang chủ sau khi đăng nhập
   },
   cache: {
     cacheLocation: "sessionStorage",
-    storeAuthStateInCookie: false,
+    
   },
 };
 

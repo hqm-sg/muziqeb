@@ -221,11 +221,16 @@ export default function MusicApp() {
             <button 
               onClick={() => setPlayMode((prev) => (prev + 1) % 4)}
               className="transition-all hover:scale-110 flex items-center justify-center w-8 h-8"
+              title={
+                playMode === 0 ? "Tắt auto chuyển" : 
+                playMode === 1 ? "Phát tuần tự" : 
+                playMode === 2 ? "Lặp lại 1 bài" : "Phát ngẫu nhiên"
+              }
             >
-              {playMode === 0 && <Repeat size={20} className="text-slate-300" title="Tắt auto chuyển" />}
-              {playMode === 1 && <Repeat size={20} className="text-indigo-600 drop-shadow-sm" title="Phát tuần tự" />}
-              {playMode === 2 && <Repeat1 size={20} className="text-indigo-600 drop-shadow-sm" title="Lặp lại 1 bài" />}
-              {playMode === 3 && <Shuffle size={20} className="text-indigo-600 drop-shadow-sm" title="Phát ngẫu nhiên" />}
+              {playMode === 0 && <Repeat size={20} className="text-slate-300" />}
+              {playMode === 1 && <Repeat size={20} className="text-indigo-600 drop-shadow-sm" />}
+              {playMode === 2 && <Repeat1 size={20} className="text-indigo-600 drop-shadow-sm" />}
+              {playMode === 3 && <Shuffle size={20} className="text-indigo-600 drop-shadow-sm" />}
             </button>
 
             {/* PREV */}
