@@ -17,7 +17,7 @@ export default function MusicApp() {
   const { instance } = useMsal();
   const [activeSource, setActiveSource] = useState('onedrive');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  
   // --- STATES CHO PLAYER ---
   const [isPlaying, setIsPlaying] = useState(false);
   const [playlist, setPlaylist] = useState<Song[]>([]);
@@ -136,7 +136,7 @@ export default function MusicApp() {
 
   // Tự động play khi chọn bài mới
   useEffect(() => {
-    setIsMounted(true);
+    
     if (audioRef.current && currentSong?.url) {
       audioRef.current.pause();
       audioRef.current.load();
@@ -148,11 +148,11 @@ export default function MusicApp() {
       }
     }
   }, [currentSong]);
-  if (!isMounted) return null;
+  
   // --- STATES GIAO DIỆN ---
   //const [activeSource, setActiveSource] = useState('onedrive');
   return (
-    <div className="flex h-screen bg-slate-50 text-slate-800 font-sans overflow-hidden">
+    <div className="flex h-[100dvh] bg-slate-50 text-slate-800 font-sans overflow-hidden">
       
       {/* 1. SIDEBAR TRÊN DESKTOP (Ẩn trên mobile) */}
       <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col z-10">
@@ -187,7 +187,7 @@ export default function MusicApp() {
       <main className="flex-1 flex flex-col min-w-0 bg-slate-50/50">
         
         {/* Header Responsive */}
-        <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-slate-200 bg-white/50 backdrop-blur-sm gap-4 shrink-0">
+        <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-slate-200 bg-white gap-4 shrink-0 z-20">
           <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg" onClick={() => setIsMobileMenuOpen(true)}>
             <Menu size={24} />
           </button>
