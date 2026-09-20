@@ -21,10 +21,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
-      <head>
-        {/* Thêm đoạn script này để vá lỗi JavaScript cho trình duyệt cũ */}
-        <script src="https://polyfill.io/v3/polyfill.min.js?features=default,es2015,es2016,es2017,es2018,es2019,globalThis"></script>
-      </head>
+      
       <body>
         <Providers>{children}</Providers>
       </body>
