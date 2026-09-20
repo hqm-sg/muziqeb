@@ -187,9 +187,10 @@ export default function MusicApp() {
       <main className="flex-1 flex flex-col min-w-0 bg-slate-50/50">
         
         {/* Header Responsive */}
-        <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-slate-200 bg-white gap-4 shrink-0 z-20">
-          <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg" onClick={() => setIsMobileMenuOpen(true)}>
-            <Menu size={24} />
+        <header className="h-16 md:h-20 px-4 md:px-8 flex items-center justify-between border-b border-slate-200 bg-white gap-4 shrink-0 relative z-40">
+          <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg relative z-50 cursor-pointer" onClick={() => setIsMobileMenuOpen(true)}>
+          
+           <Menu size={24} className="pointer-events-none" />
           </button>
           
           <div className="flex-1 md:w-96 md:flex-none">
