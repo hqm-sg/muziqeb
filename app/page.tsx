@@ -233,6 +233,12 @@ export default function MusicApp() {
 
           {/* Cụm nút Play chỉ hiện trên Mobile */}
           <div className="flex md:hidden items-center gap-3 shrink-0 ml-2">
+            <button onClick={() => setPlayMode((p) => (p + 1) % 4)} className="w-8 h-8 flex items-center justify-center transition-transform active:scale-95">
+              {playMode === 0 && <Repeat size={18} className="text-slate-300" />}
+              {playMode === 1 && <Repeat size={18} className="text-indigo-600" />}
+              {playMode === 2 && <Repeat1 size={18} className="text-indigo-600" />}
+              {playMode === 3 && <Shuffle size={18} className="text-indigo-600" />}
+            </button>
             <button onClick={togglePlayPause} disabled={!currentSong} className="w-10 h-10 flex items-center justify-center bg-indigo-600 text-white rounded-full shadow-md">
               {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="ml-1" />}
             </button>
