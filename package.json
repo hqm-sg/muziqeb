@@ -27,5 +27,17 @@
     "eslint-config-next": "16.3.4",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "browser": {
+    "fs": false,
+    "net": false,
+    "tls": false,
+    "crypto": false,
+    "os": false,
+    "path": false,
+    "stream": false,
+    "child_process": false,
+    "react-native-fs": false,
+    "graceful-fs": false
   }
 }
