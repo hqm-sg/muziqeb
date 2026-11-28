@@ -4,7 +4,11 @@ import { useState, useRef, useEffect } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Music, Repeat, Repeat1, Shuffle, Search, Disc, ChevronDown } from 'lucide-react';
 import OneDriveMusic from './components/OneDriveMusic';
 import SpotiLacMusic from './components/SpotiLacMusic';
-import TelegramMusic from './components/TelegramMusic';
+import dynamic from 'next/dynamic';
+const TelegramMusic = dynamic(() => import('./components/TelegramMusic'), { 
+  ssr: false,
+  loading: () => <div className="p-8 text-center text-slate-500 animate-pulse">Đang tải module Telegram...</div>
+});
 
 export interface Song { url: string; title: string; artist: string; cover?: string; }
 
