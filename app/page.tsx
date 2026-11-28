@@ -74,7 +74,8 @@ export default function MusicApp() {
     const fetchTags = async () => {
       try {
         // Import động để tránh lỗi SSR của Next.js
-        const jsmediatags = (await import('jsmediatags')).default;
+        await import('jsmediatags/dist/jsmediatags.min.js');
+        const jsmediatags = (window as any).jsmediatags;
         
         jsmediatags.read(currentSong.url, {
           onSuccess: (tag) => {
