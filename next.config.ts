@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  turbopack: {},
   webpack: (config, { isServer }) => {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      'react-native-fs': false,
+    };
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
