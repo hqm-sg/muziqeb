@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Music, Repeat, Repeat1, Shuffle, Menu, X, Search, Send, Disc } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Music, Repeat, Repeat1, Shuffle, Search, Disc } from 'lucide-react';
 import OneDriveMusic from './components/OneDriveMusic';
 import SpotiLacMusic from './components/SpotiLacMusic';
 import TelegramMusic from './components/TelegramMusic';
@@ -10,7 +10,6 @@ export interface Song { url: string; title: string; artist: string; cover?: stri
 
 export default function MusicApp() {
   const [activeSource, setActiveSource] = useState('onedrive'); 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const [isPlaying, setIsPlaying] = useState(false);
   const [playlist, setPlaylist] = useState<Song[]>([]);
@@ -51,103 +50,98 @@ export default function MusicApp() {
   const formatTime = (s: number) => { if (isNaN(s)) return "0:00"; return `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`; };
 
   return (
-    <div className="flex h-[100dvh] bg-slate-50 text-slate-800 font-sans overflow-hidden">
+    <div className="flex flex-col md:flex-row h-[100dvh] bg-slate-50 text-slate-800 font-sans overflow-hidden">
       
-      {/* SIDEBAR (MENU TRÁI) */}
-      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col z-10 shrink-0 shadow-[2px_0_10px_rgba(0,0,0,0.02)]">
-        <div className="p-6"><h1 className="text-2xl font-bold text-indigo-600 flex items-center gap-2"><Music size={28} /> MuzikWeb</h1></div>
-        <nav className="flex-1 px-4 space-y-2">
-          <button onClick={() => setActiveSource('onedrive')} className={`w-full text-left px-4 py-3 rounded-xl ${activeSource === 'onedrive' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}>OneDrive</button>
-          <button onClick={() => setActiveSource('telegram')} className={`w-full text-left px-4 py-3 rounded-xl flex items-center gap-2 ${activeSource === 'telegram' ? 'bg-blue-50 text-blue-700 font-medium' : 'hover:bg-slate-100'}`}><Send size={18}/> Telegram</button>
-          <button onClick={() => setActiveSource('spotilac')} className={`w-full text-left px-4 py-3 rounded-xl ${activeSource === 'spotilac' ? 'bg-indigo-50 text-indigo-700 font-medium' : 'hover:bg-slate-100'}`}>SpotiLAC</button>
-        </nav>
-      </aside>
-
-      {/* MOBILE MENU TRƯỢT */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] bg-black/50 md:hidden flex" onClick={() => setIsMobileMenuOpen(false)}>
-          <aside className="w-64 bg-white h-full flex flex-col shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="p-4 flex items-center justify-between border-b">
-              <h1 className="text-xl font-bold text-indigo-600"><Music size={24} /> MuzikWeb</h1>
-              <button onClick={() => setIsMobileMenuOpen(false)} className="p-2"><X size={20} /></button>
-            </div>
-            <nav className="p-4 space-y-2">
-              <button onClick={() => { setActiveSource('onedrive'); setIsMobileMenuOpen(false); }} className="w-full text-left p-3 rounded-xl hover:bg-slate-100">OneDrive</button>
-              <button onClick={() => { setActiveSource('telegram'); setIsMobileMenuOpen(false); }} className="w-full text-left p-3 rounded-xl hover:bg-slate-100 flex items-center gap-2"><Send size={18}/> Telegram</button>
-              <button onClick={() => { setActiveSource('spotilac'); setIsMobileMenuOpen(false); }} className="w-full text-left p-3 rounded-xl hover:bg-slate-100">SpotiLAC</button>
-            </nav>
-          </aside>
-        </div>
-      )}
-
-      {/* MAIN CONTENT (CHIA 2 PHẦN) */}
-      <main className="flex-1 flex flex-col lg:flex-row min-w-0 bg-slate-50">
+      {/* 1. CỘT TRÁI: THANH SEGMENTS & DANH SÁCH NHẠC */}
+      <aside className="w-full md:w-[400px] xl:w-[450px] flex flex-col bg-white md:border-r border-slate-200 z-10 shrink-0 shadow-[2px_0_15px_rgba(0,0,0,0.03)] order-2 md:order-1 h-full md:h-auto flex-1 md:flex-none">
         
-        {/* 1. KHU VỰC ĐĨA THAN (GIỮA TRÊN DESKTOP / TRÊN CÙNG TRÊN MOBILE) */}
-        <div className={`flex-col items-center justify-center lg:flex-1 shrink-0 bg-slate-100/50 lg:bg-transparent border-b lg:border-b-0 border-slate-200 transition-all ${currentSong ? 'flex py-8 lg:py-0' : 'hidden lg:flex'}`}>
-           {currentSong ? (
-             <>
-               <div className="relative w-48 h-48 lg:w-80 lg:h-80 rounded-full bg-slate-900 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.4)] border-[4px] border-slate-800 flex items-center justify-center animate-[spin_5s_linear_infinite]" style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}>
-                  <div className="absolute inset-2 rounded-full border border-slate-700/40"></div>
-                  <div className="absolute inset-6 rounded-full border border-slate-700/30"></div>
-                  <div className="absolute inset-10 rounded-full border border-slate-700/40"></div>
-                  <div className="absolute inset-14 rounded-full border border-slate-700/30"></div>
-                  <div className="absolute inset-20 rounded-full border border-slate-700/20 hidden lg:block"></div>
-                  
-                  <div className="w-16 h-16 lg:w-28 lg:h-28 rounded-full overflow-hidden border-2 border-slate-400 z-10 bg-slate-200 shadow-inner">
-                    {currentSong?.cover ? (
-                      <img src={currentSong.cover} alt="cover" className="w-full h-full object-cover" />
-                    ) : (
-                      <Music size={32} className="w-full h-full p-4 lg:p-8 text-slate-400 bg-slate-100" />
-                    )}
-                  </div>
-                  <div className="absolute w-3 h-3 bg-slate-100 rounded-full z-20 shadow-inner"></div>
-               </div>
-               <div className="mt-6 lg:mt-10 text-center px-4 max-w-md">
-                 <h2 className="text-lg lg:text-2xl font-bold text-slate-800 line-clamp-2">{currentSong.title}</h2>
-                 <p className="text-sm lg:text-base text-slate-500 mt-2 line-clamp-1">{currentSong.artist}</p>
-               </div>
-             </>
-           ) : (
-             <div className="flex flex-col items-center text-slate-400">
-               <Disc size={80} className="mb-4 opacity-20" />
-               <p className="font-medium">Chọn một bài hát từ danh sách để phát</p>
-             </div>
-           )}
+        {/* Header Logo (Hiện trên Desktop, Mobile sẽ ẩn bớt cho gọn) */}
+        <div className="hidden md:flex p-6 pb-2">
+          <h1 className="text-2xl font-bold text-indigo-600 flex items-center gap-2"><Music size={28} /> MuzikWeb</h1>
         </div>
 
-        {/* 2. KHU VỰC DANH SÁCH (BÊN PHẢI TRÊN DESKTOP / BÊN DƯỚI TRÊN MOBILE) */}
-        <div className="w-full lg:w-[400px] xl:w-[450px] flex flex-col h-full bg-white lg:border-l border-slate-200 z-10 shrink-0 shadow-[-4px_0_15px_rgba(0,0,0,0.02)]">
-          <header className="relative z-40 h-16 px-4 flex items-center border-b border-slate-100 bg-white gap-3 shrink-0">
-            <button className="md:hidden p-2 text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-lg relative z-50 cursor-pointer" onClick={() => setIsMobileMenuOpen(true)}>
-              <Menu size={24} className="pointer-events-none" />
+        {/* Thanh Segments (Tabs) thay thế cho Sidebar cũ */}
+        <div className="px-4 pt-4 md:pt-2 pb-3 border-b border-slate-50">
+          <div className="flex p-1 bg-slate-100 rounded-xl">
+            <button 
+              onClick={() => setActiveSource('onedrive')} 
+              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${activeSource === 'onedrive' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              OneDrive
             </button>
-            <div className="flex relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-              <input type="text" placeholder="Tìm bài hát..." className="w-full pl-10 pr-4 py-2 bg-slate-50 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition-all" />
-            </div>
-          </header>
-
-          <div className="flex-1 overflow-y-auto p-4 pb-32 lg:pb-32 relative"> 
-            {/* THAY ĐỔI CỐT LÕI: Dùng CSS 'hidden' thay vì xóa Component để GIỮ NGUYÊN STATE (Khắc phục lỗi mất list nhạc) */}
-            <div className={activeSource === 'onedrive' ? 'block animate-in fade-in duration-300' : 'hidden'}>
-              <OneDriveMusic onPlay={playSongList} />
-            </div>
-            <div className={activeSource === 'telegram' ? 'block animate-in fade-in duration-300' : 'hidden'}>
-              <TelegramMusic onPlay={playSongList} />
-            </div>
-            <div className={activeSource === 'spotilac' ? 'block animate-in fade-in duration-300' : 'hidden'}>
-              <SpotiLacMusic onPlay={playSongList} />
-            </div>
+            <button 
+              onClick={() => setActiveSource('telegram')} 
+              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${activeSource === 'telegram' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              Telegram
+            </button>
+            <button 
+              onClick={() => setActiveSource('spotilac')} 
+              className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${activeSource === 'spotilac' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              SpotiLAC
+            </button>
           </div>
         </div>
+
+        {/* Thanh tìm kiếm */}
+        <div className="px-4 py-2 border-b border-slate-50">
+           <div className="relative">
+             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+             <input type="text" placeholder="Tìm bài hát..." className="w-full pl-10 pr-4 py-2 bg-slate-50 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition-all" />
+           </div>
+        </div>
+
+        {/* Danh sách nhạc (Các Component hiển thị theo Tab) */}
+        <div className="flex-1 overflow-y-auto p-4 pb-32 relative">
+            <div className={activeSource === 'onedrive' ? 'block animate-in fade-in duration-300' : 'hidden'}><OneDriveMusic onPlay={playSongList} /></div>
+            <div className={activeSource === 'telegram' ? 'block animate-in fade-in duration-300' : 'hidden'}><TelegramMusic onPlay={playSongList} /></div>
+            <div className={activeSource === 'spotilac' ? 'block animate-in fade-in duration-300' : 'hidden'}><SpotiLacMusic onPlay={playSongList} /></div>
+        </div>
+      </aside>
+
+      {/* 2. CỘT PHẢI / TRÊN CÙNG: ĐĨA THAN */}
+      <main className={`flex-col items-center justify-center flex-1 bg-slate-50/50 transition-all order-1 md:order-2 shrink-0 md:shrink border-b border-slate-200 md:border-none ${currentSong ? 'flex py-6 md:py-0' : 'hidden md:flex'}`}>
+         {currentSong ? (
+           <>
+             {/* Hiệu ứng Đĩa than */}
+             <div className="relative w-40 h-40 md:w-80 md:h-80 rounded-full bg-slate-900 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.4)] border-[4px] border-slate-800 flex items-center justify-center animate-[spin_5s_linear_infinite]" style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}>
+                <div className="absolute inset-2 rounded-full border border-slate-700/40"></div>
+                <div className="absolute inset-6 rounded-full border border-slate-700/30"></div>
+                <div className="absolute inset-10 rounded-full border border-slate-700/40"></div>
+                <div className="absolute inset-14 rounded-full border border-slate-700/30"></div>
+                <div className="absolute inset-20 rounded-full border border-slate-700/20 hidden md:block"></div>
+                
+                <div className="w-14 h-14 md:w-28 md:h-28 rounded-full overflow-hidden border-2 border-slate-400 z-10 bg-slate-200 shadow-inner">
+                  {currentSong?.cover ? (
+                    <img src={currentSong.cover} alt="cover" className="w-full h-full object-cover" />
+                  ) : (
+                    <Music size={32} className="w-full h-full p-4 md:p-8 text-slate-400 bg-slate-100" />
+                  )}
+                </div>
+                <div className="absolute w-2 h-2 md:w-3 md:h-3 bg-slate-100 rounded-full z-20 shadow-inner"></div>
+             </div>
+             
+             {/* Tên bài hát */}
+             <div className="mt-4 md:mt-10 text-center px-4 max-w-md">
+               <h2 className="text-base md:text-2xl font-bold text-slate-800 line-clamp-1 md:line-clamp-2">{currentSong.title}</h2>
+               <p className="text-xs md:text-base text-slate-500 mt-1 md:mt-2 line-clamp-1">{currentSong.artist}</p>
+             </div>
+           </>
+         ) : (
+           <div className="flex flex-col items-center text-slate-400">
+             <Disc size={80} className="mb-4 opacity-20" />
+             <p className="font-medium text-sm md:text-base">Chọn bài hát từ danh sách để phát</p>
+           </div>
+         )}
       </main>
 
       {/* THẺ AUDIO ẨN */}
       <audio ref={audioRef} src={currentSong?.url} preload="auto" onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)} onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)} onEnded={() => handleNext(true)} />
       
-      {/* BOTTOM PLAYER CONTROLS (Giữ nguyên) */}
+      {/* 3. BOTTOM PLAYER CONTROLS */}
       <div className="fixed bottom-0 w-full bg-white border-t border-slate-200 flex flex-col md:flex-row items-center px-4 md:px-6 py-2 md:py-0 md:h-24 justify-between z-50 shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+        {/* Cột trái */}
         <div className="flex items-center justify-between w-full md:w-1/3 mb-2 md:mb-0">
           <div className="flex items-center gap-3 overflow-hidden">
             <div className="w-10 h-10 md:w-14 md:h-14 bg-slate-100 rounded-lg overflow-hidden flex items-center justify-center text-slate-400 shrink-0">
@@ -158,6 +152,7 @@ export default function MusicApp() {
               <div className="text-xs md:text-sm text-slate-500 truncate">{currentSong ? currentSong.artist : '--'}</div>
             </div>
           </div>
+          {/* Nút điều khiển Mobile */}
           <div className="flex md:hidden items-center gap-2 shrink-0">
             <button onClick={() => setPlayMode((p) => (p + 1) % 4)} className="w-8 h-8 flex items-center justify-center transition-transform active:scale-95">
               {playMode === 0 && <Repeat size={18} className="text-slate-300" />}
@@ -172,6 +167,7 @@ export default function MusicApp() {
           </div>
         </div>
 
+        {/* Cột giữa */}
         <div className="flex flex-col items-center gap-1 md:gap-2 w-full md:w-1/3">
           <div className="hidden md:flex items-center gap-6">
             <button onClick={() => setPlayMode((p) => (p + 1) % 4)} className="w-8 h-8 flex items-center justify-center hover:scale-110 transition-transform">
@@ -195,6 +191,7 @@ export default function MusicApp() {
           </div>
         </div>
 
+        {/* Cột phải (Dành cho Volume) */}
         <div className="hidden md:flex w-1/3 justify-end"></div>
       </div>
     </div>
