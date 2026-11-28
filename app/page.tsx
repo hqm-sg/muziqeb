@@ -3,10 +3,10 @@
 import { useState, useRef, useEffect } from 'react';
 // Bổ sung thêm icon Send (Telegram) và Disc (Đĩa than)
 import { Play, Pause, SkipBack, SkipForward, Music, Repeat, Repeat1, Shuffle, Menu, X, Search, Send, Disc } from 'lucide-react';
-import OneDriveMusic from '@/components/OneDriveMusic';
-import SpotiLacMusic from '@/components/SpotiLacMusic';
+import OneDriveMusic from './components/OneDriveMusic';
+import SpotiLacMusic from './components/SpotiLacMusic';
 // Import component mới
-import TelegramMusic from '@/components/TelegramMusic';
+import TelegramMusic from './components/TelegramMusic';
 
 export interface Song { url: string; title: string; artist: string; cover?: string; }
 
